@@ -25,6 +25,10 @@ func (idx *index) WriteTo(w io.Writer) (int64, error) {
 		switch {
 		case e.IsDir:
 			line = fmt.Sprintf("%s (%d items, %s)", e.RelPath, e.ItemCount, formatSize(e.Size))
+		case e.IsSymlink && e.StartLine == 0 && e.EndLine == 0:
+			line = fmt.Sprintf("%s (symlink -> %s)", e.RelPath, e.Target)
+		case e.IsSymlink:
+			line = fmt.Sprintf("%s [%d-%d] (symlink -> %s)", e.RelPath, e.StartLine, e.EndLine, e.Target)
 		case e.IsBinary:
 			line = fmt.Sprintf("%s [%d-%d] (binary, %s)", e.RelPath, e.StartLine, e.EndLine, formatSize(e.Size))
 		case e.StartLine == 0 && e.EndLine == 0:

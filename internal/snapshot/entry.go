@@ -11,7 +11,7 @@ import (
 )
 
 // Entry represents an entry in the snapshot.
-// Depending on IsDir it represents a directory or a file.
+// Depending on IsDir and IsSymlink it represents a directory, a symlink or a file.
 type Entry struct {
 	IsDir bool
 
@@ -26,6 +26,10 @@ type Entry struct {
 	StartLine int
 	EndLine   int
 
+	// symlink specific: the link is not followed, its content is the target
+	IsSymlink bool
+	Target    string
+
 	// dir specific
 	ItemCount int
 }
@@ -36,6 +40,12 @@ func NewDir(path, relPath string) *Entry {
 
 func NewFile(path, relPath string) *Entry {
 	return &Entry{IsDir: false, Path: path, RelPath: relPath}
+}
+
+// NewSymlink creates an entry for a symlink. target is the link target as
+// stored on disk; it is never resolved.
+func NewSymlink(path, relPath, target string) *Entry {
+	return &Entry{Path: path, RelPath: relPath, IsSymlink: true, Target: target}
 }
 
 // LineCount implements Content.

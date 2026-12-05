@@ -88,6 +88,10 @@ func (s *Snapshot) Build() error {
 			}
 			continue
 		}
+		if e.IsSymlink {
+			s.processSymlink(e)
+			continue
+		}
 		if err := s.processFile(e); err != nil {
 			return err
 		}

@@ -68,7 +68,18 @@ func collect(c *config.Config, root string) ([]*Entry, error) {
 			return err
 		}
 
-		e := NewFile(path, relPath)
+		// WalkDir does not follow symlinks: d.IsDir() is false for a link to a
+		// directory. Record the link itself and never read through it.
+		var e *Entry
+		if d.Type()&fs.ModeSymlink != 0 {
+			target, err := os.Readlink(path)
+			if err != nil {
+				return err
+			}
+			e = NewSymlink(path, relPath, filepath.ToSlash(target))
+		} else {
+			e = NewFile(path, relPath)
+		}
 		e.Size = info.Size()
 		entries = append(entries, e)
 		return nil

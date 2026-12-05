@@ -39,6 +39,12 @@ func (s *Snapshot) processDir(e *Entry) error {
 	return nil
 }
 
+// processSymlink renders a symlink as its target. The link is not opened or
+// followed, so directory links, file links and broken links are handled alike.
+func (s *Snapshot) processSymlink(e *Entry) {
+	e.Lines = []string{"-> " + e.Target}
+}
+
 func (s *Snapshot) processFile(e *Entry) error {
 	f, err := os.Open(e.Path)
 	if err != nil {
